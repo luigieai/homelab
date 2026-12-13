@@ -85,15 +85,32 @@ Live updates ride a server-sent event stream on `/api/v1/sync/events` (`: ping` 
 25 s). Traefik's defaults are fine; a proxy that buffers it shows
 **Live updates disconnected** in **Settings → Data**.
 
-## Single sign-on (optional, no redeploy)
+## Single sign-on (Authentik)
 
-OpenTodo has real OIDC support and it is configured **by the owner in the UI**:
-**Settings → Single sign-on** → issuer `https://auth.lab.marioverde.com.br/application/o/opentodo/`,
-client id/secret from an Authentik provider, redirect URI
-`https://task.lab.marioverde.com.br/api/v1/auth/oidc/callback`. The `OPENTODO_OIDC_*`
-environment variables only exist to lock those fields; do not set them.
+Wired to Authentik: provider `OpenTodo provider` (client id `opentodo`), application
+slug `opentodo`, issuer `https://auth.lab.marioverde.com.br/application/o/opentodo/`,
+redirect URI `https://task.lab.marioverde.com.br/api/v1/auth/oidc/callback`.
 
-Keep a break-glass owner password when SSO is on.
+The four `OPENTODO_OIDC_*` values live in the **Komodo stack Environment**, not in the
+app: each one set there overrides the corresponding field in
+**Settings → People → Single sign-on** and locks it. Change SSO by editing the stack
+Environment and redeploying — editing the locked field in the UI does nothing.
+
+Two lab-specific notes:
+
+* Authentik's stock `email` scope mapping sends `email_verified: false`, which OpenTodo
+  refuses for linking. The provider uses the dedicated scope mapping **OpenTodo Email
+  Verification** (same claims, `email_verified: true`) — legitimate here because
+  addresses are admin-set in Authentik. Any scope change means editing that mapping,
+  not the app.
+* `OPENTODO_OIDC_SSO_ONLY` is deliberately unset, so password sign-in stays available.
+  The owner is never linked to an identity by email alone: sign in with the password,
+  then link Authentik under **Settings → Account → Security → Linked accounts**. Other
+  people link the same way on first sign-in, or are linked automatically when their
+  verified address matches an invited account.
+
+Provisioning of new accounts through SSO is off (invite-only). Turning it on is
+**Settings → People → Single sign-on → Allow new accounts via SSO**.
 
 ## Deploy
 

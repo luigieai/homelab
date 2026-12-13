@@ -27,6 +27,14 @@ services:
       ## Only consulted while no owner account exists (claiming a fresh server from
       ## another machine). No effect once the owner is created.
       OPENTODO_SETUP_TOKEN: ${OPENTODO_SETUP_TOKEN}
+      ## Single sign-on (Authentik). Every one of these locks its field in
+      ## Settings → People → Single sign-on, so change SSO here and redeploy,
+      ## not in the app. OPENTODO_OIDC_SSO_ONLY is deliberately NOT set: the
+      ## app keeps password sign-in, including the owner's break-glass door.
+      OPENTODO_OIDC_ISSUER: ${OPENTODO_OIDC_ISSUER}
+      OPENTODO_OIDC_CLIENT_ID: ${OPENTODO_OIDC_CLIENT_ID}
+      OPENTODO_OIDC_CLIENT_SECRET: ${OPENTODO_OIDC_CLIENT_SECRET}
+      OPENTODO_OIDC_DISPLAY_NAME: ${OPENTODO_OIDC_DISPLAY_NAME}
       ## People join by invitation only. The first account (the owner) is always
       ## allowed regardless of this flag.
       OPENTODO_ALLOW_SIGNUP: "false"
