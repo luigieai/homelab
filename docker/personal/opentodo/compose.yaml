@@ -53,7 +53,7 @@ services:
       start_period: 10s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.opentodo.rule=Host(`todo.lab.marioverde.com.br`)"
+      - "traefik.http.routers.opentodo.rule=Host(`task.lab.marioverde.com.br`)"
       - "traefik.http.routers.opentodo.entrypoints=websecure"
       - "traefik.http.routers.opentodo.tls.certresolver=cloudflare"
       - "traefik.http.services.opentodo.loadbalancer.server.port=8080"
