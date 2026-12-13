@@ -1,0 +1,66 @@
+#################################
+# OPENTODO — personal layer     #
+#################################
+## Self-hosted to-do / task server. Docs: https://open-todo.app/docs/self-hosting/README/
+## Adapted from the upstream docker-compose.yml (OpenTodoApp/OpenTodo).
+##
+## Differences from upstream:
+## - No published ports and no OPENTODO_BIND: Traefik runs on the host and reaches
+##   the container over this stack's bridge network, so `ports:` from upstream is gone.
+## - Data lives in the named volume `opentodo_data` instead of upstream's
+##   `opentodo-data`. The volume is prefixed by the Compose project, so it survives
+##   every `docker compose up -d` recreate wherever the checkout lives. The container
+##   runs as uid 65532 (distroless nonroot) and Docker seeds a named volume from the
+##   image, which keeps that ownership; a bind mount would need `chown 65532:65532`.
+## - OPENTODO_BASE_URL and OPENTODO_SETUP_TOKEN come from .env, which Komodo writes
+##   from the stack's Environment settings — never from this file.
+
+services:
+  opentodo:
+    image: ghcr.io/opentodoapp/opentodo:${IMAGE_TAG:-1.20.0}
+    restart: unless-stopped
+    environment:
+      ## Public https address users open. Secure cookies, HSTS, passkeys, emailed
+      ## links and the cross-site origin check are all derived from it, so it must
+      ## stay the exact URL people type.
+      OPENTODO_BASE_URL: ${OPENTODO_BASE_URL}
+      ## Only consulted while no owner account exists (claiming a fresh server from
+      ## another machine). No effect once the owner is created.
+      OPENTODO_SETUP_TOKEN: ${OPENTODO_SETUP_TOKEN}
+      ## People join by invitation only. The first account (the owner) is always
+      ## allowed regardless of this flag.
+      OPENTODO_ALLOW_SIGNUP: "false"
+      ## First-start presets only — Settings → Server → Backups wins afterwards.
+      ## `local` writes archives into /data/backups, i.e. inside the volume.
+      OPENTODO_BACKUP_DESTINATION: local
+      OPENTODO_BACKUP_SCHEDULE: daily
+      OPENTODO_BACKUP_TIME: "03:00"
+      OPENTODO_BACKUP_KEEP: "7"
+      ## OPENTODO_TRUSTED_PROXIES stays unset: its default (loopback + private
+      ## ranges) already covers Traefik, which connects from the host through a
+      ## 172.16/12 bridge address. Set it only for a proxy on a public address.
+    volumes:
+      - opentodo_data:/data
+    networks:
+      - opentodo_network
+    ## The image ships the same healthcheck (`/opentodo healthcheck`); restated so
+    ## the intent is visible in the repo.
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.opentodo.rule=Host(`todo.lab.marioverde.com.br`)"
+      - "traefik.http.routers.opentodo.entrypoints=websecure"
+      - "traefik.http.routers.opentodo.tls.certresolver=cloudflare"
+      - "traefik.http.services.opentodo.loadbalancer.server.port=8080"
+
+volumes:
+  opentodo_data:
+
+networks:
+  opentodo_network:
+    driver: bridge
