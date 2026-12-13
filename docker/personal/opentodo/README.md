@@ -5,7 +5,7 @@ One container, one SQLite database, no external services.
 
 | | |
 |---|---|
-| URL | https://todo.lab.marioverde.com.br |
+| URL | https://task.lab.marioverde.com.br |
 | Image | `ghcr.io/opentodoapp/opentodo:1.20.0` (pinned, `IMAGE_TAG`) |
 | Volume | `opentodo_opentodo_data` → `/data` (database, attachments, backups, VAPID key) |
 | Network | `opentodo_network` (bridge), no published ports |
@@ -68,7 +68,7 @@ ssh pve 'pct exec 101 -- docker cp opentodo-opentodo-1:/data/backups/<archive>.t
 
 ```bash
 # health (no credentials, no state)
-curl -s https://todo.lab.marioverde.com.br/healthz
+curl -s https://task.lab.marioverde.com.br/healthz
 
 # owner locked out of the password: print a one-time reset link (signs them out everywhere)
 ssh pve 'pct exec 101 -- docker exec opentodo-opentodo-1 /opentodo reset-owner-password'
@@ -90,7 +90,7 @@ Live updates ride a server-sent event stream on `/api/v1/sync/events` (`: ping` 
 OpenTodo has real OIDC support and it is configured **by the owner in the UI**:
 **Settings → Single sign-on** → issuer `https://auth.lab.marioverde.com.br/application/o/opentodo/`,
 client id/secret from an Authentik provider, redirect URI
-`https://todo.lab.marioverde.com.br/api/v1/auth/oidc/callback`. The `OPENTODO_OIDC_*`
+`https://task.lab.marioverde.com.br/api/v1/auth/oidc/callback`. The `OPENTODO_OIDC_*`
 environment variables only exist to lock those fields; do not set them.
 
 Keep a break-glass owner password when SSO is on.
