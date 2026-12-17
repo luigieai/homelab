@@ -32,9 +32,13 @@ services:
       - .env
     environment:
       NODE_ENV: production
-      PORT: 3000
-      HOST: 0.0.0.0
-      NUXT_PUBLIC_API_BASE_URL: https://steamauth-api.lab.marioverde.com.br
+      PORT: 3001
+      # Server-side only: how the frontend container reaches the backend over steamauth_network.
+      BACKEND_URL: ${BACKEND_URL:-http://backend:3000}
+      # Public HTTPS origin users open the Angular app on. No trailing slash.
+      APP_ORIGIN: ${APP_ORIGIN:?APP_ORIGIN must be set to the public HTTPS frontend origin}
+      # Public backend origin the browser is sent to for OIDC login. No trailing slash.
+      PUBLIC_BACKEND_URL: ${PUBLIC_BACKEND_URL:?PUBLIC_BACKEND_URL must be set to the public HTTPS backend origin}
     networks:
       - steamauth_network
     labels:
@@ -42,7 +46,7 @@ services:
       - "traefik.http.routers.steamauth.rule=Host(`steamauth.lab.marioverde.com.br`)"
       - "traefik.http.routers.steamauth.entrypoints=websecure"
       - "traefik.http.routers.steamauth.tls.certresolver=cloudflare"
-      - "traefik.http.services.steamauth.loadbalancer.server.port=3000"
+      - "traefik.http.services.steamauth.loadbalancer.server.port=3001"
 
 networks:
   steamauth_network:
